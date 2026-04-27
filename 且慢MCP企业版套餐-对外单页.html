@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盈米基金・盈米AI能力解决方案</title>
+<style>
+:root {
+  --bg:#F8FAFC;--surface:#FFF;--surface-soft:#FAF9F6;--border:#E5E7EB;--border-strong:#D8D8D8;--text:#333;--text-2:#606060;--text-3:#999;
+  --primary:#1B88EE;--primary-soft:#F0F6FF;--primary-hover:#1670C4;
+  --purple:#7b3ff2;--purple-soft:#f4ecff;--gold:#c79a2b;--gold-soft:#fff6dd;
+  --blue:#1B88EE;--blue-bg:#F0F6FF;--orange:#EA9500;--orange-bg:#FFFAEF;--red:#FA440C;--red-bg:#FEEDE9;
+  --green:#07AD8F;--green-bg:#e6f7f3;--shadow:0 10px 24px rgba(15,23,42,0.05);--shadow-card:0 6px 18px rgba(15,23,42,.045);
+  --radius:12px;--radius-medium:12px;--radius-small:8px;
+  --ai-orange:#EA5B0C;--ai-blue:#1E3A8A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:14px}
+.top-bar{position:sticky;top:0;z-index:50;background:#fff;backdrop-filter:blur(8px);border-bottom:1px solid #edf0f4}
+.top-inner{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo-area{display:flex;align-items:center;gap:12px;min-width:360px;border:0;background:transparent}
+.logo-mark{width:70px;height:54px;display:flex;align-items:center;justify-content:center;border:0!important;background:transparent!important;box-shadow:none!important;padding:0;margin:0;position:relative;flex-shrink:0}.logo-mark .logo-img{width:100%;height:100%;display:block;object-fit:contain;background:transparent;border:0;box-shadow:none}
+.logo-text{font-size:16px;font-weight:800;letter-spacing:-.02em;border:0!important;border-left:0!important;box-shadow:none!important;padding-left:0;background:transparent;color:#0f172a;white-space:nowrap}
+.logo-text .brand-sub{color:var(--text-2);font-weight:700;font-size:13px}
+.main-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:5px;box-shadow:0 4px 18px rgba(15,23,42,.06)}
+.tab{border:1px solid transparent;background:transparent;padding:10px 20px;border-radius:10px;color:#64748b;font-size:14px;font-weight:700;cursor:pointer;transition:color .2s,background .2s}
+.tab:hover{color:#0f172a;background:rgba(241,245,249,.9)}
+.tab.active{color:var(--primary);background:#fff;border-color:rgba(27,136,238,.42);box-shadow:0 2px 8px rgba(15,23,42,.07)}
+.page-section{display:none;opacity:1}
+.page-section.active{display:block}
+.container{max-width:1280px;margin:0 auto;padding:28px 20px 48px}
+#sec-pricing > .container{max-width:1180px;padding:28px 28px 48px}
+/* 三卡居中 */
+.enterprise-cards-outer{display:flex;justify-content:center;width:100%}
+#sec-pricing .plan-grid.plan-grid--enterprise {
+  max-width:1080px;
+  width:100%;
+  margin:0 auto 28px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:22px;
+  align-items:stretch;
+}
+@media(max-width:960px){
+  #sec-pricing .plan-grid.plan-grid--enterprise{grid-template-columns:1fr;max-width:420px}
+}
+.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-medium);padding:20px 18px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s}
+.plan-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(15,23,42,.07)}
+.plan-card.pro{border-color:var(--primary)}
+.plan-card.high{border-color:var(--purple)}
+.plan-name{font-size:16px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-tag{font-size:11px;padding:2px 6px;border-radius:4px;font-weight:600}
+.mini-tag.blue{background:var(--primary-soft);color:var(--primary)}
+.mini-tag.purple{background:var(--purple-soft);color:var(--purple)}
+.plan-desc{font-size:12px;color:var(--text-3);min-height:0;margin-bottom:12px;line-height:1.55}
+.plan-price{display:flex;align-items:baseline;gap:2px;margin-bottom:10px}
+.plan-price .currency{font-size:15px;font-weight:700}
+.plan-price .amount{font-size:30px;font-weight:800;line-height:1}
+.plan-price .unit{font-size:13px;color:var(--text-3);margin-left:4px}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:8px;flex-grow:1}
+.plan-features li{position:relative;padding-left:17px;font-size:12.5px;color:var(--text-2);line-height:1.45}
+.plan-features li::before{content:"✓";position:absolute;left:0;top:0;color:#cbd5e1;font-weight:800;font-size:12px}
+.plan-features li.active{color:var(--text)}
+.plan-features li.active::before{color:var(--primary)}
+.plan-features li.hl{font-weight:700;color:var(--text)}
+.plan-card.tier-trial .plan-features li.active::before,.plan-card.tier-trial .plan-features li.hl::before{color:#ea580c}
+.plan-card.pro .plan-features li.active::before,.plan-card.pro .plan-features li.hl::before{color:var(--primary)}
+.plan-card.high .plan-features li.active::before,.plan-card.high .plan-features li.hl::before{color:var(--purple)}
+#pricing-enterprise-wrap .plan-grid--enterprise .plan-points-strip,
+#pricing-enterprise-wrap .plan-grid--addon .plan-points-strip{background:transparent!important;border:none!important;padding:6px 0 2px;margin-bottom:6px;text-align:left;font-size:14px;font-weight:700;box-shadow:none}
+#pricing-enterprise-wrap .plan-card.tier-trial .plan-points-strip{color:#f59e0b}
+#pricing-enterprise-wrap .plan-card.pro .plan-points-strip{color:var(--primary)}
+#pricing-enterprise-wrap .plan-card.high .plan-points-strip{color:var(--purple)}
+.plan-points-equiv{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px 0;padding:8px 10px;background:rgba(15,23,42,.04);border-radius:8px;font-size:12px;color:var(--text-2);line-height:1.5}
+.plan-points-equiv .equiv-label{color:var(--text-3);margin-right:2px}
+.plan-points-equiv .equiv-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.plan-points-equiv .equiv-tier{font-weight:800;color:var(--text);padding:0 6px;border-radius:4px;font-size:11px;background:#fff;border:1px solid #e5e7eb}
+.plan-points-equiv .equiv-tier.t1{color:#0e7c66;border-color:#bce9dc;background:#e9f8f2}
+.plan-points-equiv .equiv-tier.t2{color:#b45309;border-color:#fde6b1;background:#fff8e6}
+.plan-points-equiv .equiv-tier.t3{color:#9a3412;border-color:#fcc7b0;background:#ffeadd}
+.plan-points-equiv .equiv-num{font-weight:800;color:var(--text)}
+.plan-points-equiv .equiv-sep{color:var(--text-3)}
+.plan-points-strip{font-size:13px;font-weight:700;padding:9px 12px;border-radius:9px;margin-bottom:12px}
+.plan-card.tier-trial .plan-points-strip{background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 100%);border:1px solid #fdba74;color:#9a3412}
+.plan-card.pro .plan-points-strip{background:linear-gradient(180deg,#eff6ff 0%,#dbeafe 100%);border:1px solid #93c5fd;color:#1e40af}
+.plan-card.high .plan-points-strip{background:linear-gradient(180deg,#f5f3ff 0%,#ede9fe 100%);border:1px solid #c4b5fd;color:#5b21b6}
+#pricing-enterprise-wrap .plan-cli-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 8px;font-size:13px;line-height:1.35}
+#pricing-enterprise-wrap .plan-cli-row .cli-product{font-weight:800;color:#1e293b;letter-spacing:-.02em}
+#pricing-enterprise-wrap .plan-cli-row .cli-sep{color:#94a3b8;font-weight:300;margin:0 1px;user-select:none}
+#pricing-enterprise-wrap .plan-cli-row .cli-pill{display:inline-block;background:#F5F2EE;color:#B8967E;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:.02em}
+#pricing-enterprise-wrap .plan-channel-line{font-size:12px;font-weight:700;margin:0 0 10px;color:#475569;letter-spacing:.02em}
+#pricing-enterprise-wrap .plan-channel-line--exclusive{color:#6d28d9}
+.overage-panel{background:#fff;border:1px solid #e8ecf1;border-radius:var(--radius-medium);padding:28px;max-width:900px;margin:0 auto;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.overage-panel > h3:first-of-type{font-size:20px;font-weight:800;margin:0 0 4px;padding-bottom:14px;border-bottom:1px solid #e8ecf1}
+.overage-panel--mcp .overage-lead{font-size:14px;color:var(--text-2);line-height:1.7;margin:0 0 14px}
+.overage-panel--mcp .overage-muted{font-size:13px;color:var(--text-3);line-height:1.6;margin:0 0 12px}
+.overage-panel--mcp .overage-subh4{font-size:15px;font-weight:800;margin:22px 0 10px;color:#0f172a}
+.overage-panel--mcp .overage-footnote{font-size:12px;color:var(--text-3);line-height:1.55;margin:16px 0 0;padding-top:14px;border-top:1px solid #f1f5f9}
+.overage-table-wrap{overflow-x:auto;margin:12px 0;border-radius:12px;border:1px solid var(--border)}
+.overage-table{width:100%;border-collapse:collapse;font-size:13px}
+.overage-table th,.overage-table td{padding:10px 12px;text-align:left;border-bottom:1px solid #e2e8f0}
+.overage-table th{background:#f1f5f9;font-weight:700;color:#334155}
+.overage-table.overage-table--wide{font-size:12px}
+.overage-table.overage-table--wide th,.overage-table.overage-table--wide td{padding:8px 8px}
+.overage-benchmark-list{margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--text-2);line-height:1.7}
+.overage-benchmark-list li{margin-bottom:4px}
+.overage-steps{display:grid;gap:10px;margin-top:12px}
+.overage-step{display:flex;gap:12px;padding:12px 14px;background:#fafafa;border-radius:10px;border:1px solid #eee;font-size:13px;color:var(--text-2);line-height:1.55}
+.overage-step strong{color:var(--text);min-width:5em}
+.page-title{font-size:34px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px;text-align:center}
+.page-desc{color:var(--text-2);font-size:15px;margin-bottom:24px;text-align:center}
+.tools-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tier-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tier-tab{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-2);transition:all .15s}
+.tier-tab.active{background:var(--text);color:#fff;border-color:var(--text)}
+.tier-tab[data-tier="free"].active{background:var(--green);border-color:var(--green)}
+.tier-tab[data-tier="t1"].active{background:var(--blue);border-color:var(--blue)}
+.tier-tab[data-tier="t2"].active{background:var(--orange);border-color:var(--orange)}
+.tier-tab[data-tier="t3"].active{background:var(--red);border-color:var(--red)}
+.search-box{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-small);padding:5px 12px;min-width:240px}
+.search-box input{border:none;outline:none;width:100%;font-size:13px;background:transparent}
+.tools-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tools-result{font-size:13px;color:var(--text-3);font-weight:600}
+.tools-note{font-size:12px;color:var(--text-2);background:#faf9f6;border:1px solid var(--border);border-radius:8px;padding:7px 12px}
+.tool-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-medium);box-shadow:var(--shadow-card)}
+.tool-table{width:100%;border-collapse:collapse;font-size:13px}
+.tool-table th,.tool-table td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+.tool-table th{background:#faf9f6;color:var(--text-3);font-size:12px;font-weight:600;position:sticky;top:0;z-index:2}
+.tool-table tbody tr:hover td{background:#fefdfb}
+.tier-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700}
+.tier-badge.free{background:var(--green-bg);color:var(--green)}
+.tier-badge.t1{background:var(--blue-bg);color:var(--blue)}
+.tier-badge.t2{background:var(--orange-bg);color:var(--orange)}
+.tier-badge.t3{background:var(--red-bg);color:var(--red)}
+.tool-row.hidden{display:none}
+.empty-tools{display:none;padding:20px;text-align:center;color:var(--text-3);font-size:13px}
+.skill-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.skill-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.skill-tab{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-2);transition:all .15s}
+.skill-tab:hover{border-color:var(--ai-orange);color:var(--ai-orange)}
+.skill-tab.active{background:var(--ai-orange);color:#fff;border-color:var(--ai-orange)}
+.skill-tab[data-cat="wealth"].active{background:var(--blue);border-color:var(--blue)}
+.skill-tab[data-cat="market"].active{background:var(--purple);border-color:var(--purple)}
+.skill-tab[data-cat="content"].active{background:var(--green);border-color:var(--green)}
+.skill-meta{font-size:12px;color:var(--text-3);font-weight:600}
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:980px){.skill-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.skill-grid{grid-template-columns:1fr}}
+.skill-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-medium);padding:14px 16px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:8px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.skill-card.hidden{display:none}
+.skill-card:hover{border-color:var(--ai-orange);transform:translateY(-1px);box-shadow:0 8px 24px rgba(234,149,0,.08)}
+.skill-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.skill-card-name{font-family:'JetBrains Mono','SF Mono',Consolas,monospace;font-size:13px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.skill-card-cat{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;flex-shrink:0;white-space:nowrap}
+.skill-card-cat.wealth{background:var(--blue-bg);color:var(--blue)}
+.skill-card-cat.fund{background:var(--orange-bg);color:var(--orange)}
+.skill-card-cat.market{background:var(--purple-soft);color:var(--purple)}
+.skill-card-cat.content{background:var(--green-bg);color:var(--green)}
+.skill-card-desc{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.55}
+.plan-skill-list{margin:4px 0 0 0;padding-left:18px;font-size:11px;color:var(--text-2);line-height:1.65;list-style:disc}
+.plan-skill-list li{margin:1px 0}
+/* === 盈米AI 服务总览（新增） === */
+.intro-panel{max-width:1080px;margin:0 auto 26px;background:linear-gradient(135deg,#fffaf6 0%,#fff 54%,#f7fbff 100%);border:1px solid var(--border);border-top:3px solid var(--ai-orange);border-radius:var(--radius-medium);padding:24px 26px;box-shadow:var(--shadow-card)}
+.intro-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.intro-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--ai-orange);background:#fff;border:1px solid #fcd9c0;border-radius:999px;padding:4px 12px}
+.intro-title{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#0f172a;line-height:1.35;margin:0}
+.intro-title .ai-mark{color:var(--ai-orange)}
+.intro-title .ai-mark-blue{color:var(--ai-blue)}
+.intro-lead{font-size:14px;color:var(--text-2);line-height:1.7;margin:8px 0 0;max-width:90ch}
+.intro-lead strong{color:#0f172a}
+.intro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.intro-grid{grid-template-columns:1fr}}
+.intro-card{background:#fff;border:1px solid #ececf2;border-radius:var(--radius-medium);padding:16px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.intro-card.is-mcp{border-color:#cfe1fb}
+.intro-card.is-skill{border-color:#dcd1f6}
+.intro-card.is-cli{border-color:#e7d5c7}
+.intro-card-head{display:flex;align-items:center;gap:8px;margin-bottom:2px;flex-wrap:wrap}
+.intro-pill{display:inline-flex;align-items:center;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+.intro-pill.mcp{background:var(--primary-soft);color:var(--primary)}
+.intro-pill.skill{background:var(--purple-soft);color:var(--purple)}
+.intro-pill.cli{background:#F5F2EE;color:#B8967E}
+.intro-card-name{font-size:15px;font-weight:800;color:#0f172a}
+.intro-card-meta{font-size:12px;color:var(--text-3);font-weight:600}
+.intro-card-desc{font-size:12.5px;color:var(--text-2);line-height:1.6;margin:4px 0 0}
+.intro-card-foot{font-size:11.5px;color:var(--text-3);line-height:1.55;margin-top:6px;padding-top:8px;border-top:1px dashed #ececf2}
+.intro-card-foot b{color:#0f172a;font-weight:700}
+/* === 三档年包顶部标题区（与补给包标题区呼应） === */
+.plans-section-head,.addon-section-head{max-width:1080px;margin:0 auto 16px;text-align:center;padding:0 12px}
+.plans-section-head h3,.addon-section-head h3{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#0f172a;margin:0 0 6px}
+.plans-section-head p,.addon-section-head p{font-size:13.5px;color:var(--text-2);line-height:1.65;margin:0;max-width:780px;margin-left:auto;margin-right:auto}
+.plans-section-head{margin-top:4px}
+
+/* === 积分补给包：复用主套餐卡样式（轻量黄 / 高阶蓝 / 旗舰紫） === */
+.addon-section{max-width:1080px;margin:36px auto 0;padding-top:24px;border-top:1px dashed #dbe1ea}
+.addon-section-head{margin-bottom:18px}
+#sec-pricing .plan-grid.plan-grid--addon{max-width:1080px;width:100%;margin:0 auto 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+@media(max-width:960px){#sec-pricing .plan-grid.plan-grid--addon{grid-template-columns:1fr;max-width:420px}}
+.plan-card.addon-card .plan-features li{padding-left:17px}
+.plan-card.addon-card .plan-points-strip{font-size:14px}
+.addon-section-foot{max-width:1080px;margin:8px auto 0;font-size:12.5px;color:var(--text-3);line-height:1.65;text-align:center;padding:10px 14px;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px}
+.addon-section-foot strong{color:var(--text-2)}
+/* === 定价逻辑说明面板（新增） === */
+.pricing-logic-panel{max-width:1080px;margin:0 auto 22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-medium);padding:24px 28px;box-shadow:var(--shadow-card)}
+.pricing-logic-panel > h3:first-of-type{font-size:20px;font-weight:800;margin:0 0 10px;color:#0f172a;letter-spacing:-.02em;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.pricing-logic-panel .pl-sub{font-size:14px;color:var(--text-2);line-height:1.7;margin:0 0 18px}
+.pl-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:stretch}
+@media(max-width:900px){.pl-grid{grid-template-columns:1fr}}
+.pl-block{background:#fafbfc;border:1px solid #eef0f4;border-radius:10px;padding:14px 16px}
+.pl-block h4{font-size:13.5px;font-weight:800;margin:0 0 8px;color:#0f172a}
+.pl-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-2);line-height:1.6}
+.pl-list li{position:relative;padding-left:14px}
+.pl-list li::before{content:"•";position:absolute;left:0;top:0;color:var(--primary);font-weight:800}
+.pl-list b{color:#0f172a}
+.pl-formula{font-size:13px;color:#0f172a;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.pl-formula code{background:transparent;color:var(--primary);font-weight:700}
+.pl-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.pl-table th,.pl-table td{padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0}
+.pl-table th{background:#f1f5f9;font-weight:700;color:#334155;font-size:12px}
+.pl-table tbody tr:last-child td{border-bottom:none}
+/* 简洁版式：与 overage-panel / 主套餐卡同款 */
+.pl-section{padding:18px 0;border-top:1px solid var(--border)}
+.pl-section:first-of-type{border-top:none;padding-top:6px}
+.pl-section h4{font-size:15px;font-weight:800;color:#0f172a;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.pl-section h4 .pl-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:800;font-feature-settings:"tnum"}
+.pl-list--inline{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+@media(max-width:720px){.pl-list--inline{grid-template-columns:1fr}}
+.pl-list--inline li{padding-left:0;font-size:13px}
+.pl-list--inline li::before{display:none}
+.pl-tier-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:920px){.pl-tier-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pl-tier-cards{grid-template-columns:1fr}}
+.pl-tier-card{border:1px solid var(--border);border-radius:12px;background:#fff;padding:12px 14px;min-height:122px;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.pl-tier-card.free{background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)}
+.pl-tier-card.t1{border-color:#cfe1fb;background:linear-gradient(180deg,#fff 0%,#f7fbff 100%)}
+.pl-tier-card.t2{border-color:#fde2b8;background:linear-gradient(180deg,#fff 0%,#fffaf0 100%)}
+.pl-tier-card.t3{border-color:#fecaca;background:linear-gradient(180deg,#fff 0%,#fff7f6 100%)}
+.pl-tier-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pl-tier-card-price{font-size:15px;font-weight:900;color:#0f172a;white-space:nowrap}
+.pl-tier-card-desc{font-size:12.5px;line-height:1.55;color:var(--text-2);margin:0}
+.pl-rule-note{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid #fde2b8;background:#fffaf0;border-radius:10px;font-size:12.5px;color:var(--text-2);line-height:1.6}
+.pl-rule-note b{color:#0f172a}
+.pl-jump-link{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--ai-orange);color:#fff;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.pl-jump-link:hover{background:#d94f08}
+.pl-table--core,.pl-table--usage{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px;font-size:13px}
+.pl-table--core th,.pl-table--usage th{background:#faf9f6;color:var(--text-3);font-weight:700;font-size:12px;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.pl-table--core td,.pl-table--usage td{padding:10px 12px;text-align:left;border-bottom:1px solid #f1f5f9;color:var(--text)}
+.pl-table--core tbody tr:last-child td,.pl-table--usage tbody tr:last-child td{border-bottom:none}
+.pl-table--core tbody tr:hover td,.pl-table--usage tbody tr:hover td{background:#fefdfb}
+.pl-tier-chip{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:800;margin-right:4px}
+.pl-tier-chip.free{background:#f1f5f9;color:#475569}
+.pl-tier-chip.t1{background:var(--blue-bg);color:var(--blue)}
+/* 详细对照表（积分总量 / 等效次数 / 性价比）— 7 列宽，横向滚动；补给包暖橙、年包冷蓝分组着色 */
+.pl-table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 1px 0 rgba(15,23,42,.02)}
+.pl-table--detail{width:100%;min-width:780px;border-collapse:collapse;font-size:13px}
+.pl-table--detail th,.pl-table--detail td{padding:10px 12px;text-align:right;border-bottom:1px solid #f1f5f9;color:var(--text);white-space:nowrap;font-feature-settings:"tnum"}
+.pl-table--detail th:first-child,.pl-table--detail td:first-child{text-align:left;font-weight:700;color:var(--text-2);background:#fafbfc;position:sticky;left:0;z-index:1}
+.pl-table--detail thead th{background:#faf9f6;color:var(--text-3);font-weight:700;font-size:12px;border-bottom:1px solid var(--border);white-space:normal;line-height:1.35}
+.pl-table--detail thead th .th-meta{display:block;font-size:11px;font-weight:600;color:var(--text-3);margin-top:2px}
+.pl-table--detail tbody tr:last-child td{border-bottom:none}
+.pl-table--detail .row-points td{background:#fffaf0;font-weight:800;color:#9a3412}
+.pl-table--detail .row-points td:first-child{background:#fff5e3;color:#9a3412}
+.pl-table--detail .row-discount td{background:#f8fafc;font-weight:700}
+.pl-table--detail .row-discount td:first-child{background:#f1f5f9}
+.pl-table--detail .td-meta{display:block;font-size:11px;font-weight:500;color:var(--text-3);margin-top:1px}
+.pl-table--detail th.g-addon{background:#fff7ed;color:#b45309}
+.pl-table--detail th.g-year{background:#eff6ff;color:#1e3a8a}
+.pl-table--detail td.g-addon{background-color:rgba(255,247,237,.55)}
+.pl-table--detail td.g-year{background-color:rgba(239,246,255,.55)}
+.pl-table--detail .row-points td.g-addon{background:#fff1dd}
+.pl-table--detail .row-points td.g-year{background:#dbeafe}
+.pl-table--detail .row-discount td.g-addon{background:#fef3c7;color:#9a3412}
+.pl-table--detail .row-discount td.g-year{background:#dbeafe;color:#1e40af}
+.pl-tier-chip.t2{background:var(--orange-bg);color:var(--orange)}
+.pl-tier-chip.t3{background:var(--red-bg);color:var(--red)}
+.pl-foot{margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:11.5px;color:var(--text-3);line-height:1.6}
+</style>
+</head>
+<body data-page="pricing">
+
+<div class="top-bar">
+  <div class="top-inner">
+    <div class="logo-area">
+      <div class="logo-mark" aria-label="盈米AI"><img class="logo-img" alt="盈米AI" src="data:image/png;base64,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"></div>
+      <div class="logo-text">盈米基金<span class="brand-sub">・盈米AI能力解决方案</span></div>
+    </div>
+    <div class="main-tabs" role="tablist" aria-label="页面导航">
+      <button type="button" class="tab active" role="tab" aria-selected="true" onclick="showSection('pricing',this)">方案定价</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" onclick="showSection('tools',this)">服务介绍</button>
+    </div>
+  </div>
+</div>
+
+<div class="page-section active" id="sec-pricing">
+  <div class="container">
+    <!-- 盈米AI 服务总览 -->
+    <section class="intro-panel" aria-label="盈米AI 服务总览">
+      <div class="intro-head">
+        <span class="intro-kicker">盈米AI · 企业服务</span>
+        <div>
+          <h2 class="intro-title"><span class="ai-mark-blue">盈米</span><span class="ai-mark">AI</span>能力解决方案：一份年包，三类服务一并交付</h2>
+          <p class="intro-lead">企业版按<strong>年度总积分池</strong>计量。MCP 工具、Skills 与盈米CLI 共享同一份积分，按实际使用扣减。</p>
+        </div>
+      </div>
+      <div class="intro-grid">
+        <div class="intro-card is-mcp">
+          <div class="intro-card-head">
+            <span class="intro-pill mcp">MCP</span>
+            <span class="intro-card-name">可组合服务层</span>
+            <span class="intro-card-meta">72 个工具</span>
+          </div>
+          <p class="intro-card-desc">面向 Agent / 自研系统开放的工具接口，覆盖基金数据、策略穿透、市场资讯、回测测算、PDF / 图表渲染等能力。</p>
+          <div class="intro-card-foot">按工具档位扣分：<b>T1 = 3 / T2 = 5 / T3 = 9 积分 / 次</b>。</div>
+        </div>
+        <div class="intro-card is-skill">
+          <div class="intro-card-head">
+            <span class="intro-pill skill">Skills</span>
+            <span class="intro-card-name">场景能力包</span>
+            <span class="intro-card-meta">11 个 Skill</span>
+          </div>
+          <p class="intro-card-desc">面向业务场景的能力包，覆盖基金分析、组合诊断、财富测算、家庭财富顾问等常用场景。</p>
+          <div class="intro-card-foot">Skill 不限调用次数，按实际触发的工具积分扣减。</div>
+        </div>
+        <div class="intro-card is-cli">
+          <div class="intro-card-head">
+            <span class="intro-pill cli">盈米CLI</span>
+            <span class="intro-card-name">企业接入终端</span>
+            <span class="intro-card-meta">限时尝鲜</span>
+          </div>
+          <p class="intro-card-desc">面向开发者 / 投研团队的命令行客户端，可在本地调用 MCP 工具与 Skills，便于脚本化和批量处理。</p>
+          <div class="intro-card-foot">CLI 本身不另收费，调用能力时按积分规则扣减。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三档年包标题区（与下方补给包标题区呼应） -->
+    <div class="plans-section-head">
+      <h3>盈米AI 企业版年包 · 三档可选</h3>
+      <p>按固定年价获得年度积分，三类服务共享同一积分池；积分用尽后可增购补给包。</p>
+    </div>
+
+    <div id="pricing-enterprise-wrap" class="pricing-edition-wrap">
+      <div class="enterprise-cards-outer">
+      <div class="plan-grid plan-grid--enterprise" style="margin-top:8px">
+        <div class="plan-card tier-trial" style="border-color:#f59e0b;position:relative;overflow:hidden">
+          <div class="plan-name">轻量版 <span class="mini-tag" style="background:#fef3c7;color:#b45309">机构入门</span></div>
+          <div class="plan-desc">小团队 / POC / 控预算。全量 11 个 Skill，按总积分计量。</div>
+          <div class="plan-cli-row"><span class="cli-product">盈米CLI</span><span class="cli-sep" aria-hidden="true">|</span><span class="cli-pill">限时尝鲜</span></div>
+          <div class="plan-channel-line plan-channel-line--shared">企业专属通道</div>
+          <div class="plan-price">
+            <span class="currency" style="color:#f59e0b">¥</span><span class="amount" style="color:#f59e0b">10 万</span><span class="unit">/年</span>
+          </div>
+          <div class="plan-points-strip">年度总积分 2,000,000 积分</div>
+          <div class="plan-points-equiv" aria-label="约等效 MCP 调用次数（按工具档位）">
+            <span class="equiv-label">约等效MCP调用</span>
+            <span class="equiv-item"><span class="equiv-tier t1">T1</span><span class="equiv-num">67 万</span>次</span>
+            <span class="equiv-sep">/</span>
+            <span class="equiv-item"><span class="equiv-tier t2">T2</span><span class="equiv-num">40 万</span>次</span>
+            <span class="equiv-sep">/</span>
+            <span class="equiv-item"><span class="equiv-tier t3">T3</span><span class="equiv-num">22 万</span>次</span>
+          </div>
+          <ul class="plan-features">
+            <li class="hl"><b>11</b> 个 Skill 全量开放 · <strong>不限调用次数</strong>（仅按积分扣减） · <a href="https://qieman.com/mcp/skill-market" target="_blank" rel="noopener noreferrer" style="color:#f59e0b;font-weight:600">Skill 市场</a>
+              <ul class="plan-skill-list">
+                <li>数据可视化设计</li>
+                <li>市场早报</li>
+                <li>投顾内容工作室</li>
+                <li>基金深度分析</li>
+                <li>基金筛选与选基</li>
+                <li>组合诊断</li>
+                <li>财富健康体检</li>
+                <li>财富目标测算</li>
+                <li>财富多目标匹配</li>
+                <li>完整财富规划报告</li>
+                <li>家庭财富顾问</li>
+              </ul>
+            </li>
+            <li class="active">年度积分用尽后，可续费或增购积分补给包</li>
+            <li class="active">并发基线 200 QPS</li>
+          </ul>
+        </div>
+        <div class="plan-card pro">
+          <div class="plan-name">高阶版 <span class="mini-tag blue">主推档</span></div>
+          <div class="plan-desc">机构日常主选。全量 11 个 Skill，更高总积分包。</div>
+          <div class="plan-cli-row"><span class="cli-product">盈米CLI</span><span class="cli-sep" aria-hidden="true">|</span><span class="cli-pill">限时尝鲜</span></div>
+          <div class="plan-channel-line plan-channel-line--shared">企业专属通道</div>
+          <div class="plan-price">
+            <span class="currency" style="color:var(--primary)">¥</span><span class="amount" style="color:var(--primary)">20 万</span><span class="unit">/年</span>
+          </div>
+          <div class="plan-points-strip">年度总积分 4,200,000 积分</div>
+          <div class="plan-points-equiv" aria-label="约等效 MCP 调用次数（按工具档位）">
+            <span class="equiv-label">约等效MCP调用</span>
+            <span class="equiv-item"><span class="equiv-tier t1">T1</span><span class="equiv-num">140 万</span>次</span>
+            <span class="equiv-sep">/</span>
+            <span class="equiv-item"><span class="equiv-tier t2">T2</span><span class="equiv-num">84 万</span>次</span>
+            <span class="equiv-sep">/</span>
+            <span class="equiv-item"><span class="equiv-tier t3">T3</span><span class="equiv-num">47 万</span>次</span>
+          </div>
+          <ul class="plan-features">
+            <li class="hl"><b>11</b> 个 Skill 全量开放 · <strong>不限调用次数</strong>（仅按积分扣减） · <a href="https://qieman.com/mcp/skill-market" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600">Skill 市场</a>
+              <ul class="plan-skill-list">
+                <li>数据可视化设计</li>
+                <li>市场早报</li>
+                <li>投顾内容工作室</li>
+                <li>基金深度分析</li>
+                <li>基金筛选与选基</li>
+                <li>组合诊断</li>
+                <li>财富健康体检</li>
+                <li>财富目标测算</li>
+                <li>财富多目标匹配</li>
+                <li>完整财富规划报告</li>
+                <li>家庭财富顾问</li>
+              </ul>
+            </li>
+            <li class="active">年度积分用尽后，可续费或增购积分补给包</li>
+            <li class="active">并发基线 500 QPS</li>
+          </ul>
+        </div>
+        <div class="plan-card high">
+          <div class="plan-name">旗舰版 <span class="mini-tag purple">规模档</span></div>
+          <div class="plan-desc">高规模 / 高消耗场景。全量 11 个 Skill，顶配总积分包。</div>
+          <div class="plan-cli-row"><span class="cli-product">盈米CLI</span><span class="cli-sep" aria-hidden="true">|</span><span class="cli-pill">限时尝鲜</span></div>
+          <div class="plan-channel-line plan-channel-line--exclusive">企业独享通道</div>
+          <div class="plan-price">
+            <span class="currency" style="color:var(--purple)">¥</span><span class="amount" style="color:var(--purple)">60 万</span><span class="unit">/年</span>
+          </div>
+          <div class="plan-points-strip">年度总积分 15,000,000 积分</div>
+          <div class="plan-points-equiv" aria-label="约等效 MCP 调用次数（按工具档位）">
+            <span class="equiv-label">约等效MCP调用</span>
+            <span class="equiv-item"><span class="equiv-tier t1">T1</span><span class="equiv-num">500 万</span>次</span>
+            <span class="equiv-sep">/</span>
+            <span class="equiv-item"><span class="equiv-tier t2">T2</span><span class="equiv-num">300 万</span>次</span>
+            <span class="equiv-sep">/</span>
+            <span class="equiv-item"><span class="equiv-tier t3">T3</span><span class="equiv-num">167 万</span>次</span>
+          </div>
+          <ul class="plan-features">
+            <li class="hl"><b>11</b> 个 Skill 全量开放 · <strong>不限调用次数</strong>（仅按积分扣减） · <a href="https://qieman.com/mcp/skill-market" target="_blank" rel="noopener noreferrer" style="color:var(--purple);font-weight:600">Skill 市场</a>
+              <ul class="plan-skill-list">
+                <li>数据可视化设计</li>
+                <li>市场早报</li>
+                <li>投顾内容工作室</li>
+                <li>基金深度分析</li>
+                <li>基金筛选与选基</li>
+                <li>组合诊断</li>
+                <li>财富健康体检</li>
+                <li>财富目标测算</li>
+                <li>财富多目标匹配</li>
+                <li>完整财富规划报告</li>
+                <li>家庭财富顾问</li>
+              </ul>
+            </li>
+            <li class="active">年度积分用尽后，可续费或增购积分补给包</li>
+            <li class="active">并发基线 1000 QPS</li>
+          </ul>
+        </div>
+      </div>
+      </div>
+      <!-- 积分补给包：与上方主套餐卡同款（黄/蓝/紫三档） -->
+      <section class="addon-section" id="anchor-enterprise-pricing" aria-label="积分补给包">
+        <div class="addon-section-head">
+          <h3>积分补给包 · 增购通道</h3>
+          <p>年度积分不足时可增购补给包，补给包与年包同池扣减，自生效起 1 年内有效。</p>
+        </div>
+        <div class="enterprise-cards-outer">
+          <div class="plan-grid plan-grid--addon">
+            <!-- ¥1 万元补给包：复用 tier-trial（黄）样式 -->
+            <div class="plan-card tier-trial addon-card" style="border-color:#f59e0b;position:relative;overflow:hidden">
+              <div class="plan-name">起步补给包 <span class="mini-tag" style="background:#fef3c7;color:#b45309">小步扩容</span></div>
+              <div class="plan-desc">试点验证 / 小幅补量；最小颗粒度增购，灵活补给。</div>
+              <div class="plan-price">
+                <span class="currency" style="color:#f59e0b">¥</span><span class="amount" style="color:#f59e0b">1 万</span><span class="unit">/包</span>
+              </div>
+              <div class="plan-points-strip">+125,000 积分</div>
+              <ul class="plan-features">
+                <li class="hl">与年包同池扣减</li>
+                <li class="active">自生效起 <b>1 年内</b> 有效</li>
+                <li>适合 POC、临时测试等小额补给场景</li>
+              </ul>
+            </div>
+            <!-- ¥2 万元补给包：复用 pro（蓝）样式 -->
+            <div class="plan-card pro addon-card" style="position:relative;overflow:hidden">
+              <div class="plan-name">标准补给包 <span class="mini-tag blue">日常补量</span></div>
+              <div class="plan-desc">运营高峰、临时活动、季度回顾期的常规补给。</div>
+              <div class="plan-price">
+                <span class="currency">¥</span><span class="amount">2 万</span><span class="unit">/包</span>
+              </div>
+              <div class="plan-points-strip">+285,000 积分</div>
+              <ul class="plan-features">
+                <li class="hl">与年包同池扣减</li>
+                <li class="active">自生效起 <b>1 年内</b> 有效</li>
+                <li>适合阶段性运营放量</li>
+              </ul>
+            </div>
+            <!-- ¥5 万元补给包：复用 high（紫）样式 -->
+            <div class="plan-card high addon-card" style="position:relative;overflow:hidden">
+              <div class="plan-name">团队补给包 <span class="mini-tag purple">团队并行</span></div>
+              <div class="plan-desc">多团队并行项目期补给；面向跨部门协作放量。</div>
+              <div class="plan-price">
+                <span class="currency" style="color:var(--purple)">¥</span><span class="amount" style="color:var(--purple)">5 万</span><span class="unit">/包</span>
+              </div>
+              <div class="plan-points-strip">+825,000 积分</div>
+              <ul class="plan-features">
+                <li class="hl">与年包同池扣减</li>
+                <li class="active">自生效起 <b>1 年内</b> 有效</li>
+                <li>适合多团队并行或研究高峰期</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="addon-section-foot"><strong>说明：</strong>补给包用于年包外增购。若全年用量较高，建议优先选择更高档年包；最终以企业合同为准。</p>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+﻿<!-- ============ 服务介绍 ============ -->
+<div class="page-section" id="sec-tools">
+  <div class="container">
+    <div class="page-title">服务介绍</div>
+    <div class="page-desc">了解积分扣减规则，并查看 11 个 Skills 与 72 个 MCP 工具清单。</div>
+
+    <!-- 价格计算逻辑：与 overage-panel / 主套餐卡同款简洁风格 -->
+    <section class="pricing-logic-panel" id="anchor-pricing-logic" aria-label="积分定价逻辑">
+      <h3>积分规则</h3>
+      <p class="pl-sub">企业版按年度积分池计量。每次使用按触发工具的档位扣减积分；积分不足时可增购补给包。</p>
+
+      <div class="pl-section">
+        <h4><span class="pl-num">1</span>单次调用按工具档位扣分</h4>
+        <div class="pl-tier-cards">
+          <div class="pl-tier-card free">
+            <div class="pl-tier-card-head"><span class="pl-tier-chip free">T0</span><span class="pl-tier-card-price">0 积分 / 次</span></div>
+            <p class="pl-tier-card-desc">系统辅助能力，例如获取服务器时间等通用辅助工具，不消耗积分。</p>
+          </div>
+          <div class="pl-tier-card t1">
+            <div class="pl-tier-card-head"><span class="pl-tier-chip t1">T1</span><span class="pl-tier-card-price">3 积分 / 次</span></div>
+            <p class="pl-tier-card-desc">基础查询 / 主数据：基金详情、净值、持仓、公告、交易规则、PDF / 图表渲染等。</p>
+          </div>
+          <div class="pl-tier-card t2">
+            <div class="pl-tier-card-head"><span class="pl-tier-chip t2">T2</span><span class="pl-tier-card-price">5 积分 / 次</span></div>
+            <p class="pl-tier-card-desc">智能分析 / 行业归因：行业配置、市场温度计、投顾内容、家庭财务结构等。</p>
+          </div>
+          <div class="pl-tier-card t3">
+            <div class="pl-tier-card-head"><span class="pl-tier-chip t3">T3</span><span class="pl-tier-card-price">9 积分 / 次</span></div>
+            <p class="pl-tier-card-desc">深度研究 / 组合测算：基金诊断、组合回测、蒙特卡洛、Brinson / Campisi 归因等。</p>
+          </div>
+        </div>
+        <div class="pl-rule-note">
+          <span><b>同规则：</b>Skills 与盈米CLI 调用均按所触发工具的积分扣减。</span>
+          <a class="pl-jump-link" href="#points-comparison">查看完整对照表 ↓</a>
+        </div>
+      </div>
+
+      <div class="pl-section" id="points-comparison">
+        <h4><span class="pl-num">2</span>积分总量与可支持调用次数</h4>
+        <p class="pl-sub" style="margin:0 0 6px;font-size:13px">调用次数按"积分总量 ÷ 单次扣分"估算。实际使用会由 T1 / T2 / T3 混合构成。</p>
+        <div class="pl-table-scroll">
+          <table class="pl-table pl-table--detail">
+            <thead>
+              <tr>
+                <th>分类</th>
+                <th class="g-addon">起步包<br><span class="th-meta">¥1 万</span></th>
+                <th class="g-addon">标准包<br><span class="th-meta">¥2 万</span></th>
+                <th class="g-addon">团队包<br><span class="th-meta">¥5 万</span></th>
+                <th class="g-year">轻量版<br><span class="th-meta">¥10 万 / 年</span></th>
+                <th class="g-year">高阶版<br><span class="th-meta">¥20 万 / 年</span></th>
+                <th class="g-year">旗舰版<br><span class="th-meta">¥60 万 / 年</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-points">
+                <td><b>包内总积分</b></td>
+                <td class="g-addon">125,000</td>
+                <td class="g-addon">285,000</td>
+                <td class="g-addon">825,000</td>
+                <td class="g-year">2,000,000</td>
+                <td class="g-year">4,200,000</td>
+                <td class="g-year">15,000,000</td>
+              </tr>
+              <tr>
+                <td><span class="pl-tier-chip t1">T1</span> 3 积分 / 次</td>
+                <td class="g-addon">41,666</td>
+                <td class="g-addon">95,000</td>
+                <td class="g-addon">275,000</td>
+                <td class="g-year">666,666</td>
+                <td class="g-year">1,400,000</td>
+                <td class="g-year">5,000,000</td>
+              </tr>
+              <tr>
+                <td><span class="pl-tier-chip t2">T2</span> 5 积分 / 次</td>
+                <td class="g-addon">25,000</td>
+                <td class="g-addon">57,000</td>
+                <td class="g-addon">165,000</td>
+                <td class="g-year">400,000</td>
+                <td class="g-year">840,000</td>
+                <td class="g-year">3,000,000</td>
+              </tr>
+              <tr>
+                <td><span class="pl-tier-chip t3">T3</span> 9 积分 / 次</td>
+                <td class="g-addon">13,888</td>
+                <td class="g-addon">31,666</td>
+                <td class="g-addon">91,666</td>
+                <td class="g-year">222,222</td>
+                <td class="g-year">466,666</td>
+                <td class="g-year">1,666,666</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="pl-foot" style="margin:10px 0 0">小数已向下取整。Skills 不限调用次数，按实际触发工具扣减积分。</p>
+      </div>
+
+      <div class="pl-section">
+        <h4><span class="pl-num">3</span>各档积分对比</h4>
+        <p class="pl-sub" style="margin:0 0 6px;font-size:13px">面额越高，单位积分成本越低。建议按全年预估用量选择年包档位。</p>
+        <div class="pl-table-scroll">
+          <table class="pl-table pl-table--detail">
+            <thead>
+              <tr>
+                <th>分类</th>
+                <th class="g-addon">起步包<br><span class="th-meta">¥1 万</span></th>
+                <th class="g-addon">标准包<br><span class="th-meta">¥2 万</span></th>
+                <th class="g-addon">团队包<br><span class="th-meta">¥5 万</span></th>
+                <th class="g-year">轻量版<br><span class="th-meta">¥10 万 / 年</span></th>
+                <th class="g-year">高阶版<br><span class="th-meta">¥20 万 / 年</span></th>
+                <th class="g-year">旗舰版<br><span class="th-meta">¥60 万 / 年</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>每 1 元购积分</b></td>
+                <td class="g-addon">12.5 分</td>
+                <td class="g-addon">14.25 分</td>
+                <td class="g-addon">16.5 分</td>
+                <td class="g-year">20.0 分</td>
+                <td class="g-year">21.0 分</td>
+                <td class="g-year">25.0 分</td>
+              </tr>
+              <tr class="row-discount">
+                <td><b>相对单价</b><br><span class="td-meta">基准 = 起步包</span></td>
+                <td class="g-addon">100%</td>
+                <td class="g-addon">87.7%</td>
+                <td class="g-addon">75.8%</td>
+                <td class="g-year">62.5%</td>
+                <td class="g-year">59.5%</td>
+                <td class="g-year"><b>50.0%</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="pl-foot" style="margin:10px 0 0">"相对单价"以起步包为 100% 基准，数值越低代表单位积分越便宜。</p>
+      </div>
+
+      <div class="pl-section">
+        <h4><span class="pl-num">4</span>使用规则</h4>
+        <ul class="pl-list">
+          <li><b>统一积分池：</b>MCP 工具、Skills 与盈米CLI 共享年度积分。</li>
+          <li><b>Skills 不限次数：</b>按实际触发工具扣减积分。</li>
+          <li><b>并发基线：</b>轻量版 200 QPS，高阶版 500 QPS，旗舰版 1000 QPS；更高并发可定制。</li>
+          <li><b>积分用尽：</b>可增购补给包继续使用。</li>
+        </ul>
+      </div>
+
+      <p class="pl-foot" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">说明：表中调用次数为估算值，最终以企业合同为准。</p>
+    </section>
+
+    <!-- Skills 完整清单 -->
+    <h3 class="page-title" style="font-size:18px;margin-top:28px">Skills 完整清单（11 个高阶能力）</h3>
+    <div class="page-desc">Skill 面向具体业务场景，调用次数不限，按实际触发工具扣减积分。</div>
+    <div class="skill-toolbar">
+      <div class="skill-tabs">
+        <button class="skill-tab active" data-cat="all" onclick="filterSkill('all',this)">全部 (11)</button>
+        <button class="skill-tab" data-cat="content" onclick="filterSkill('content',this)">内容生成 (1)</button>
+        <button class="skill-tab" data-cat="market" onclick="filterSkill('market',this)">市场资讯 (2)</button>
+        <button class="skill-tab" data-cat="fund" onclick="filterSkill('fund',this)">基金分析 (3)</button>
+        <button class="skill-tab" data-cat="wealth" onclick="filterSkill('wealth',this)">财富规划 (5)</button>
+      </div>
+      <div class="skill-meta">11 个 Skill · 4 大场景，按需启用</div>
+    </div>
+    <div class="skill-grid">
+      <div class="skill-card" data-cat="content">
+        <div class="skill-card-head"><span class="skill-card-name">design-data-visualization</span><span class="skill-card-cat content">内容生成</span></div>
+        <p class="skill-card-desc">生成常用图表与数据看板，支持投研和内容展示。</p>
+      </div>
+      <div class="skill-card" data-cat="market">
+        <div class="skill-card-head"><span class="skill-card-name">market-morning-brief</span><span class="skill-card-cat market">市场资讯</span></div>
+        <p class="skill-card-desc">聚合行情、资讯、热点话题与经理观点，生成结构化早报。</p>
+      </div>
+      <div class="skill-card" data-cat="market">
+        <div class="skill-card-head"><span class="skill-card-name">advisor-content-studio</span><span class="skill-card-cat market">市场资讯</span></div>
+        <p class="skill-card-desc">生成市场解读、投教内容与热点评论素材。</p>
+      </div>
+      <div class="skill-card" data-cat="fund">
+        <div class="skill-card-head"><span class="skill-card-name">fund-analyst</span><span class="skill-card-cat fund">基金分析</span></div>
+        <p class="skill-card-desc">分析单只或多只基金的业绩、风险、持仓与基金经理信息。</p>
+      </div>
+      <div class="skill-card" data-cat="fund">
+        <div class="skill-card-head"><span class="skill-card-name">portfolio-doctor</span><span class="skill-card-cat fund">基金分析</span></div>
+        <p class="skill-card-desc">诊断持仓组合，支持资产配置、相关性、回测与模拟分析。</p>
+      </div>
+      <div class="skill-card" data-cat="fund">
+        <div class="skill-card-head"><span class="skill-card-name">fund-screener</span><span class="skill-card-cat fund">基金分析</span></div>
+        <p class="skill-card-desc">支持基金筛选、推荐、债基排雷与策略查找。</p>
+      </div>
+      <div class="skill-card" data-cat="wealth">
+        <div class="skill-card-head"><span class="skill-card-name">wealth-family-advisor</span><span class="skill-card-cat wealth">财富规划</span></div>
+        <p class="skill-card-desc">提供家庭财务规划建议，覆盖收支、负债、现金流与资产配置。</p>
+      </div>
+      <div class="skill-card" data-cat="wealth">
+        <div class="skill-card-head"><span class="skill-card-name">wealth-goalcalc</span><span class="skill-card-cat wealth">财富规划</span></div>
+        <p class="skill-card-desc">测算目标终值、达成率与月投缺口。</p>
+      </div>
+      <div class="skill-card" data-cat="wealth">
+        <div class="skill-card-head"><span class="skill-card-name">wealth-goalmatch</span><span class="skill-card-cat wealth">财富规划</span></div>
+        <p class="skill-card-desc">评估财富目标优先级，并给出金额、期限与月投建议。</p>
+      </div>
+      <div class="skill-card" data-cat="wealth">
+        <div class="skill-card-head"><span class="skill-card-name">wealth-healthcheck</span><span class="skill-card-cat wealth">财富规划</span></div>
+        <p class="skill-card-desc">基于 9 项指标评估家庭财务健康度，并输出体检报告。</p>
+      </div>
+      <div class="skill-card" data-cat="wealth">
+        <div class="skill-card-head"><span class="skill-card-name">wealth-report</span><span class="skill-card-cat wealth">财富规划</span></div>
+        <p class="skill-card-desc">生成完整财富规划报告，覆盖诊断、目标、现金流、配置与保障建议。</p>
+      </div>
+    </div>
+
+    <!-- 工具消耗明细 -->
+    <h3 class="page-title" style="font-size:18px;margin-top:28px">工具消耗明细（72 个 MCP 工具）</h3>
+    <div class="page-desc">72 个 MCP 工具按 T0 → T3 排序，可按等级过滤或搜索。</div>
+    <div class="tools-toolbar">
+      <div class="tier-tabs">
+        <button class="tier-tab active" data-tier="all" onclick="filterTier('all',this)">全部 (72)</button>
+        <button class="tier-tab" data-tier="free" onclick="filterTier('free',this)">T0 (1)</button>
+        <button class="tier-tab" data-tier="t1" onclick="filterTier('t1',this)">T1 (23)</button>
+        <button class="tier-tab" data-tier="t2" onclick="filterTier('t2',this)">T2 (34)</button>
+        <button class="tier-tab" data-tier="t3" onclick="filterTier('t3',this)">T3 (14)</button>
+      </div>
+      <label class="search-box"><span>🔎</span><input id="toolSearch" type="text" placeholder="搜索工具名 / 功能 / 类别" oninput="applyToolFilters()"></label>
+    </div>
+    <div class="tools-meta">
+      <div class="tools-result" id="toolsResultText">当前筛选结果：72 个工具</div>
+      <div class="tools-note" id="toolsNoteText">工具按算力和数据价值分层，基础查询(T1)/智能分析(T2)/深度研究(T3) 分别消耗 3/5/9 积分。</div>
+    </div>
+    <div class="tool-table-wrap">
+      <table class="tool-table">
+        <thead><tr><th style="width:70px">等级</th><th style="width:100px">工具类别</th><th>工具名称</th><th>功能描述</th><th style="width:80px">消耗积分</th></tr></thead>
+        <tbody>
+          <tr class="tool-row" data-tier="free"><td><span class="tier-badge free">T0</span></td><td>常用工具</td><td><b>GetCurrentTime</b></td><td>获取当前时间：获取服务器当前时间，返回格式化的日期时间字符串</td><td><b>0</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 持仓特征</td><td><b>fund-equity-position</b></td><td>权益仓位偏好：获取基金的权益仓位数据，包括权益仓位值和权益仓位等级名称</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 持仓特征</td><td><b>getFundTurnoverRate</b></td><td>基金换手率（调仓频率）：获取指定基金在指定时间区间下的换手率数据</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基本信息</td><td><b>getFundBenchmarkInfo</b></td><td>业绩基准（合同基准）：通过基金代码查询基金的业绩基准信息</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基本信息</td><td><b>BatchGetFundsDetail</b></td><td>批量获取基金详情：批量查询多只基金的详细信息，包括基金名称、类型、规模、风险等级、基金经理、成立日期、投资范围等核心基础数据</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基本信息</td><td><b>BatchGetFundNavHistory</b></td><td>基金净值历史：批量获取多只基金的历史净值数据，包括单位净值、累计净值、日涨跌幅等关键指标</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基本信息</td><td><b>BatchGetFundTradeRules</b></td><td>基金交易规则：批量获取基金交易规则信息，包括申购、认购、赎回、转换等交易规则详情</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基本信息</td><td><b>BatchGetFundTradeLimit</b></td><td>基金交易限制信息：批量获取多个基金的交易限制信息，包括是否可交易、最低购买金额、最低持有份额、定投起点等</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基本信息</td><td><b>BatchGetFundsSplitHistory</b></td><td>基金拆分记录：批量获取基金拆分记录信息，包括拆分日期和拆分比例等关键数据</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基本信息</td><td><b>BatchGetFundsDividendRecord</b></td><td>基金分红记录：批量获取基金分红记录，包括权益登记日、红利发放日和每份分红金额等信息</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基金业绩</td><td><b>GetBatchFundPerformance</b></td><td>批量获取基金业绩表现：批量获取基金的业绩分析指标和阶段收益，用于基金业绩对比、选择和投资决策支持</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基金持仓</td><td><b>BatchGetFundsHolding</b></td><td>基金持仓：批量获取多只基金的持仓情况，包括十大重仓股、债券持仓等关键持仓信息</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基金公告</td><td><b>GetFundAnnouncements</b></td><td>查询基金公告：查询基金公告数据，支持按时间范围、公告类型和标题关键词查询</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金数据 / 基金公告</td><td><b>GetAnnouncementcontents</b></td><td>获取公告内容：查询基金公告详细内容</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金研究 / 基金筛选</td><td><b>SearchFunds</b></td><td>搜索基金：根据基金名称、代码或其他条件搜索符合要求的基金，支持按收益、规模、费率等指标排序</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金研究 / 基金筛选</td><td><b>GetPopularFund</b></td><td>获取近期热门基金：获取近期访问量最高的热门基金列表，帮助用户了解市场关注热点和投资趋势</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>基金研究 / 基金筛选</td><td><b>getBondFundWithAlertRecord</b></td><td>查询发生净值异动的债基：查询出现异动和跳水告警的债券型基金</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>策略数据 / 基本信息</td><td><b>GetStrategyBenchmark</b></td><td>查询策略业绩基准：根据策略代码获取策略的业绩基准信息</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>公开内容</td><td><b>searchRealtimeAiAnalysis</b></td><td>实时资讯AI解读：根据时间范围、关键词搜索AI生成的实时资讯解读内容，支持分页查询</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>公开内容</td><td><b>SearchHotTopic</b></td><td>热点财经话题榜单：分析市场热点所在，聚焦大众关注、热度高的排行榜单内容，适用于创作选题、视频脚本、营销文案创作等场景</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>金融工具</td><td><b>GuessFundCode</b></td><td>基金代码模糊匹配：根据基金名称匹配最相近的基金代码</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>金融工具</td><td><b>GetTxnDayRange</b></td><td>交易日查询：根据指定的中心时间获取一段时间范围内的交易日列表，支持向前和向后递推指定天数</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>常用工具</td><td><b>RenderEchart</b></td><td>ECharts图表渲染：根据提供的ECharts配置渲染图表并转换为图片，支持返回base64图片或OSS访问URL</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t1"><td><span class="tier-badge t1">T1</span></td><td>常用工具</td><td><b>RenderHtmlToPdf</b></td><td>HTML转PDF：将HTML内容转换为PDF文档，支持自定义PDF格式和边距设置</td><td><b>3</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 持仓特征</td><td><b>fund-sector-preference</b></td><td>板块偏好：获取基金的板块偏好数据，包括基金主板块对应的行业名称和行业偏好</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 持仓特征</td><td><b>getFundIndustryPreference</b></td><td>行业偏好：获取指定基金在指定时间段内的行业偏好</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 能力评价指标</td><td><b>fund-recovery-ability</b></td><td>回撤修复能力：获取基金的回撤修复能力数据，根据近三年最长恢复天数排名确定修复水平</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 基金持仓</td><td><b>getQdFundAreaAllocation</b></td><td>QDII地区配置：获取指定QDII基金在指定时间区间下的地区配置比例数据</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 基金持仓</td><td><b>getBondFundCreditRatingLevel</b></td><td>债基评级查询：获取债券型基金在指定时间区间内的债券信用评级数据</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 基金持仓</td><td><b>getBondAllocationByFundCode</b></td><td>券种配置情况：获取指定债券型基金在指定时间区间下的券种配置和风格配置数据</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 估值与持仓指标</td><td><b>getStockAllocationAndMetricsByFundCode</b></td><td>估值&amp;财务指标查询（权益型基金）：获取指定股票型基金的股票配置、估值盈利指标、财务指标和抱团股数据，覆盖<b>市盈率 / 市净率 / 股息率 / 净资产收益率 / 总资产收益率 / 净利润增速 / 营收增速 / 持股流动性 / 重仓股集中度</b> 共 9 项指标</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 基金持仓</td><td><b>getFundIndustryAllocation</b></td><td>行业配置比例：获取指定基金在指定时间区间下所有中信一级行业的行业配置比例、行业代码和行业名称</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 基金持仓</td><td><b>getFundIndustryConcentration</b></td><td>行业持仓集中度：获取指定基金在指定时间区间下前5大中信一级行业的独立集中度，以及前1、2、3、5大行业集中度加总的数据</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 基金持仓</td><td><b>GetFundAssetClassAnalysis</b></td><td>资产大类分布：输入持有基金代码和持仓金额，返回大类资产持仓占比，帮助用户分析持仓分布</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 风险指标</td><td><b>getFundDiveCount</b></td><td>债基异动：获取指定基金在指定时间段内的跳水次数和异动次数</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金数据 / 业绩归因</td><td><b>getFundIndustryReturns</b></td><td>行业收益：获取指定基金在指定时间区间下每个一级行业的行业名称、绝对收益、相对收益、收益率、收益得分</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金研究 / 基金筛选</td><td><b>filterBondFundByCreditRating</b></td><td>信用评级筛选基金：根据信用评级条件筛选符合条件的债券型基金</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金研究 / 基金筛选</td><td><b>filterBondFundByBondType</b></td><td>券种风格筛选基金：根据券种风格条件筛选符合条件的债券型基金</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金研究 / 基金筛选</td><td><b>filterStockFundByStockTurnover</b></td><td>股票换手率筛选基金：根据股票换手率指标筛选基金</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>基金研究 / 基金筛选</td><td><b>GetFundRelatedStrategies</b></td><td>按重仓基金筛选投顾策略：输入基金代码或基金名称，查询重仓该基金的投顾策略</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>市场分析 / 市场估值</td><td><b>GetLatestQuotations</b></td><td>市场温度计：获取指定日期的市场温度和行情解读</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>策略数据 / 基本信息</td><td><b>GetStrategyDetails</b></td><td>策略详情查询：根据策略代码或名称获取组合策略的详细信息，包含策略基础信息、管理人信息、风险收益指标、历史业绩、资产配置情况、投资特点等</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>策略数据 / 基本信息</td><td><b>GetPortfolioNavHistory</b></td><td>组合历史净值：组合历史净值查询</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>策略数据 / 风险指标</td><td><b>GetStrategyRiskInfo</b></td><td>策略风险：获取投顾策略风险等级、晨星风险评分、建议持有时间数据，帮助用户进行投顾策略风险匹配</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>策略数据 / 持仓穿透</td><td><b>GetStrategyAssetClassAnalysis</b></td><td>策略大类资产分布：输入策略代码，返回策略穿透后大类资产持仓占比，可分析策略的持仓分布、持仓集中度等内容</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>策略数据 / 持仓穿透</td><td><b>BatchGetStrategiesComposition</b></td><td>批量查询策略持仓：根据策略代码批量获取组合策略的当前持仓明细信息，包含各基金的持仓比例、净值信息、分类分组及最新调整情况等</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>策略数据 / 持仓穿透</td><td><b>BatchGetPoTradeComposition</b></td><td>策略交易成分：根据策略代码列表批量获取交易成分明细信息</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 投资规划</td><td><b>BatchGetStrategyRiskInfo</b></td><td>策略风险匹配：批量获取投顾策略风险等级、晨星风险评分、建议持有时间数据，返回AI友好格式</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 投资规划</td><td><b>StrategySearchByKeyword</b></td><td>策略关键词搜索：根据关键词模糊搜索组合策略名称，返回匹配的组合策略信息列表</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 投资规划</td><td><b>AnalyzeInvestmentPerformance</b></td><td>投资方案表现分析：接收投资方案配置数据，返回详细的投资方案表现分析结果，帮助用户评估投资策略是否符合预期</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 家庭&amp;财务分析</td><td><b>AnalyzeIncomeExpense</b></td><td>收入支出分析接口：处理用户的年度收入和支出数据，计算总收入、总支出、年度结余及各收支项目占比分析，用于财务规划和预算管理</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 家庭&amp;财务分析</td><td><b>AnalyzeFamilyMembers</b></td><td>家庭结构分析：接收家庭成员列表数据，分析家庭总人数、成年人数、未成年人数及家庭所处生命周期阶段等信息</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 家庭&amp;财务分析</td><td><b>AnalyzeCashFlow</b></td><td>现金流分析与财务规划：接收家庭现金流数据，计算并返回汇总信息、年度数据、HTML表格和数据解释提示</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 家庭&amp;财务分析</td><td><b>AnalyzeFinancialIndicators</b></td><td>财务状况分析：接收财务指标输入数据，计算资产负债率、流动比率、融资比率等关键财务指标，并提供合理范围与状态评估</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>投资顾问 / 家庭&amp;财务分析</td><td><b>AnalyzeAssetLiability</b></td><td>资产负债分析：接收用户资产负债数据，返回资产负债比率、净资产、各类资产和负债的详细分析报告</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>公开内容</td><td><b>SearchFinancialNews</b></td><td>财经资讯：支持按关键词、时间范围搜索资讯，返回资讯标题、摘要、原文链接和发布日期等信息</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>盈米内容 / 投顾观点</td><td><b>SearchManagerViewpoint</b></td><td>基金经理观点：获取基金经理对各行业的观点和市场分析，支持按行业主题、时间范围和关键词筛选</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t2"><td><span class="tier-badge t2">T2</span></td><td>盈米内容</td><td><b>searchInvestAdvisorContent</b></td><td>搜索投顾内容：基于关键词、作者、时间范围和内容类型等条件搜索盈米/且慢的投顾内容和市场观点</td><td><b>5</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>基金数据 / 业绩归因</td><td><b>getFundBrinsonIndicator</b></td><td>Brinson归因：获取基金股票收益归因（Brinson）数据，包括行业配置收益、选股收益和总超额收益</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>基金数据 / 业绩归因</td><td><b>getFundCampisiIndicator</b></td><td>Campisi归因：获取基金债券收益归因（Campisi）数据，包括收入效应、国债效应、利差效应、券种选择效应和超额回报</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>基金数据 / 业绩归因</td><td><b>getMarketTimingIndicator</b></td><td>权益仓位择时：获取基金的相关择时指标数据，包括择时总胜率、择时贡献等</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>基金数据 / 风险指标</td><td><b>getBondIndicator</b></td><td>债基风险（杠杆、敏感性久期、持仓集中度）查询：获取基金的债券相关指标数据，包括敏感性久期、杠杆水平、债券持仓集中度等</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>基金数据 / 风险指标</td><td><b>AnalyzeFundRisk</b></td><td>基金风险分析：获取多个基金的风险评分及详细风险说明，帮助比较不同基金的风险水平</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>基金研究 / 基金评价</td><td><b>GetFundDiagnosis</b></td><td>基金诊断：提供基金近期信息、风险与机会评估、行业持仓、资产配置、业绩表现等多方面分析</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投前分析 / 基金研究</td><td><b>GetFundsCorrelation</b></td><td>基金相关性分析：分析多只基金之间的相关性系数，帮助评估投资组合分散化程度</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投前分析 / 组合模拟</td><td><b>GetFundsBackTest</b></td><td>回测分析：对给定基金组合进行历史回测，计算年化收益率、最大回撤、波动率、夏普比率等关键指标</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投前分析 / 组合模拟</td><td><b>MonteCarloSimulate</b></td><td>组合预期收益测算（蒙特卡洛）：基于资产配置权重执行蒙特卡洛模拟，生成预期收益分布和风险评估</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投后分析 / 持仓分析</td><td><b>GetAssetAllocation</b></td><td>资产配置分析：分析基金组合的资产配置情况，提供资产大类分布、雷达图评分和诊断结果</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投后分析 / 风险分析</td><td><b>AnalyzePortfolioRisk</b></td><td>投后风险分析：对给定基金组合进行风险评估分析，计算风险评分、R方、残差方差等多维度指标</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投资顾问 / 投资规划</td><td><b>GetAssetAllocationPlan</b></td><td>获取资产配置方案：根据投资三性参数获取由盈米设计的资产配置方案</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投资顾问 / 投资规划</td><td><b>GetCompositeModel</b></td><td>获取基金投资方案：通过资产配置方案ID获取对应复合模型，提供每个大类资产对应的实际基金及配置比例</td><td><b>9</b></td></tr>
+          <tr class="tool-row" data-tier="t3"><td><span class="tier-badge t3">T3</span></td><td>投资顾问 / 账户分析</td><td><b>DiagnoseFundPortfolio</b></td><td>账户诊断：提供基金组合诊断分析，包括资产配置、基金相关性和回测诊断等多维度评估</td><td><b>9</b></td></tr>
+        </tbody>
+      </table>
+      <div class="empty-tools" id="emptyTools">没有匹配到相关工具，请尝试其他关键词。</div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+var currentTier = 'all';
+function showSection(id, btn) {
+  document.querySelectorAll('.page-section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+  var sec = document.getElementById(id === 'pricing' ? 'sec-pricing' : 'sec-tools');
+  if (!sec) return;
+  document.body.setAttribute('data-page', id);
+  document.title = id === 'tools' ? '盈米基金・盈米AI能力解决方案 · 服务介绍' : '盈米基金・盈米AI能力解决方案 · 方案定价';
+  sec.classList.add('active');
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected','true');
+  if (id === 'tools') applyToolFilters();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function filterTier(tier, btn) {
+  currentTier = tier;
+  document.querySelectorAll('.tier-tab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  applyToolFilters();
+}
+function filterSkill(cat, btn) {
+  document.querySelectorAll('.skill-tab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  var cards = document.querySelectorAll('.skill-card');
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    if (cat === 'all' || c.getAttribute('data-cat') === cat) c.classList.remove('hidden');
+    else c.classList.add('hidden');
+  }
+}
+function applyToolFilters() {
+  var input = document.getElementById('toolSearch');
+  var keyword = input ? input.value.trim().toLowerCase() : '';
+  var rows = document.querySelectorAll('.tool-row');
+  var count = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var tierOk = currentTier === 'all' || row.getAttribute('data-tier') === currentTier;
+    var kwOk = !keyword || row.textContent.toLowerCase().indexOf(keyword) >= 0;
+    if (tierOk && kwOk) { row.classList.remove('hidden'); count++; } else { row.classList.add('hidden'); }
+  }
+  var rt = document.getElementById('toolsResultText');
+  var nt = document.getElementById('toolsNoteText');
+  var em = document.getElementById('emptyTools');
+  if (rt) rt.textContent = '当前筛选结果：' + count + ' 个工具';
+  if (em) em.style.display = count ? 'none' : 'block';
+  if (nt) {
+    if (currentTier === 'free') nt.textContent = 'T0 工具为系统辅助能力，不消耗积分。';
+    else if (currentTier === 't1') nt.textContent = 'T1 基础查询，约 3 分/次。';
+    else if (currentTier === 't2') nt.textContent = 'T2 智能分析，约 5 分/次。';
+    else if (currentTier === 't3') nt.textContent = 'T3 深度测算，约 9 分/次。';
+    else nt.textContent = '工具按算力和数据价值分层，T1/T2/T3 分别消耗 3/5/9 积分。';
+  }
+}
+</script>
+</body>
+</html>
